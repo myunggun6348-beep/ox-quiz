@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 마무리 OX 퀴즈</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #eef2f7; color: #1f2937; padding: 16px;
+  }
+  .card {
+    width: 100%; max-width: 480px; background: #fff; border-radius: 20px;
+    padding: 28px 22px; box-shadow: 0 8px 24px rgba(0,0,0,.08); text-align: center;
+  }
+  .top { display: flex; justify-content: space-between; font-size: 15px; color: #6b7280; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  .q { font-size: 21px; font-weight: 700; line-height: 1.5; min-height: 96px; margin: 8px 0 22px; word-break: keep-all; }
+  .btns { display: flex; gap: 14px; }
+  .btns button { flex: 1; font-size: 52px; font-weight: 800; padding: 18px 0; border: none; border-radius: 16px; color: #fff; cursor: pointer; }
+  .o { background: #3b82f6; } .x { background: #ef4444; }
+  .btns button:disabled { opacity: .45; cursor: default; }
+  .fb { margin-top: 20px; padding: 14px; border-radius: 12px; font-size: 17px; line-height: 1.5; display: none; }
+  .fb.good { display: block; background: #dcfce7; color: #166534; }
+  .fb.bad { display: block; background: #fee2e2; color: #991b1b; }
+  .main { margin-top: 18px; width: 100%; font-size: 18px; font-weight: 700; padding: 14px; border: none; border-radius: 12px; background: #111827; color: #fff; cursor: pointer; }
+  .big { font-size: 56px; font-weight: 800; margin: 16px 0 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="quiz">
+    <div class="top"><span id="step"></span><span id="score"></span></div>
+    <div class="q" id="question"></div>
+    <div class="btns">
+      <button class="o" id="btnO" aria-label="O (맞다)">O</button>
+      <button class="x" id="btnX" aria-label="X (틀리다)">X</button>
+    </div>
+    <div class="fb" id="feedback" role="status"></div>
+    <button class="main" id="next" hidden>다음 문제</button>
+  </section>
+
+  <section id="result" hidden>
+    <h1>퀴즈 끝!</h1>
+    <div class="big" id="final"></div>
+    <p id="msg"></p>
+    <button class="main" id="restart">다시 시작</button>
+  </section>
+</main>
+
+<script>
+  // 문제는 여기서 바꾸세요. answer: true = O, false = X
+  const QUESTIONS = [
+    { q: "물은 1기압에서 100℃에 끓는다.", answer: true,  explain: "1기압에서 물의 끓는점은 100℃입니다." },
+    { q: "지구는 달 주위를 돈다.",         answer: false, explain: "달이 지구 주위를 돕니다." },
+    { q: "식물은 광합성으로 산소를 만든다.", answer: true,  explain: "광합성의 결과로 산소가 나옵니다." },
+  ];
+
+  const $ = id => document.getElementById(id);
+  let i = 0, score = 0;
+
+  function show() {
+    $("step").textContent = `문제 ${i + 1} / ${QUESTIONS.length}`;
+    $("score").textContent = `점수 ${score}`;
+    $("question").textContent = QUESTIONS[i].q;
+    $("feedback").className = "fb";
+    $("btnO").disabled = $("btnX").disabled = false;
+    $("next").hidden = true;
+  }
+
+  function choose(pick) {
+    const item = QUESTIONS[i];
+    const ok = pick === item.answer;
+    if (ok) score++;
+    $("score").textContent = `점수 ${score}`;
+    $("feedback").className = "fb " + (ok ? "good" : "bad");
+    $("feedback").textContent = (ok ? "정답이에요! " : `아쉬워요. 정답은 ${item.answer ? "O" : "X"}입니다. `) + item.explain;
+    $("btnO").disabled = $("btnX").disabled = true;
+    $("next").textContent = i === QUESTIONS.length - 1 ? "결과 보기" : "다음 문제";
+    $("next").hidden = false;
+  }
+
+  $("btnO").onclick = () => choose(true);
+  $("btnX").onclick = () => choose(false);
+  $("next").onclick = () => {
+    if (++i < QUESTIONS.length) return show();
+    $("quiz").hidden = true;
+    $("result").hidden = false;
+    $("final").textContent = `${score} / ${QUESTIONS.length}`;
+    $("msg").textContent = score === QUESTIONS.length ? "모두 맞혔어요! 훌륭해요 🎉" : "틀린 문제를 다시 떠올려 봐요.";
+  };
+  $("restart").onclick = () => {
+    i = score = 0;
+    $("result").hidden = true;
+    $("quiz").hidden = false;
+    show();
+  };
+
+  show();
+</script>
+</body>
+</html>
